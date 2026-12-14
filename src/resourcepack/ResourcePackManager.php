@@ -126,7 +126,7 @@ final class ResourcePackManager
 		return $this->stackPacket;
 	}
 
-	private function buildEmptyInfoPacket() : ResourcePacksInfoPacket
+	public function buildEmptyInfoPacket() : ResourcePacksInfoPacket
 	{
 		return ResourcePacksInfoPacket::create(
 			[],

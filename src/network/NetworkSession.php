@@ -455,11 +455,8 @@ class NetworkSession
 		$this->sendDataPacket(PlayStatusPacket::create(PlayStatusPacket::LOGIN_SUCCESS));
 
 		$packManager = $this->server->getResourcePackManager();
-		if ($packManager->isEnabled()) {
-			$this->sendDataPacket($packManager->getPacksInfoPacket(), true);
-		} else {
-			$this->sendDataPacket($packManager->buildEmptyStackPacket(), true);
-		}
+		// newer clients stay on the pack loading screen unless the stack follows an info packet
+		$this->sendDataPacket($packManager->isEnabled() ? $packManager->getPacksInfoPacket() : $packManager->buildEmptyInfoPacket(), true);
 
 		$this->setHandler(new UpstreamResourcePackHandler($this, $this->server->getLogger()));
 	}
