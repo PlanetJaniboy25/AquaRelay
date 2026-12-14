@@ -28,11 +28,13 @@ use aquarelay\network\backend\BackendConnection;
 use aquarelay\player\Player;
 use aquarelay\utils\MainLogger;
 use pocketmine\network\mcpe\protocol\DisconnectPacket;
+use pocketmine\network\mcpe\protocol\JigsawStructureDataPacket;
 use pocketmine\network\mcpe\protocol\PlayStatusPacket;
 use pocketmine\network\mcpe\protocol\ResourcePackClientResponsePacket;
 use pocketmine\network\mcpe\protocol\ResourcePacksInfoPacket;
 use pocketmine\network\mcpe\protocol\ResourcePackStackPacket;
 use pocketmine\network\mcpe\protocol\StartGamePacket;
+use pocketmine\network\mcpe\protocol\VoxelShapesPacket;
 
 /**
  * Handles the backend login and resource pack handshake until StartGame arrives, for both initial joins and switches.
@@ -88,6 +90,20 @@ class DownstreamLoginHandler extends AbstractDownstreamPacketHandler
 		));
 
 		return true;
+	}
+
+	/**
+	 * Newer clients need this before StartGame. Only the first backend's copy goes through, after a switch the
+	 * client already has it.
+	 */
+	public function handleJigsawStructureData(JigsawStructureDataPacket $packet) : bool
+	{
+		return $this->getPlayer()->getRewriteData()->entityId !== 0;
+	}
+
+	public function handleVoxelShapes(VoxelShapesPacket $packet) : bool
+	{
+		return $this->getPlayer()->getRewriteData()->entityId !== 0;
 	}
 
 	public function handleStartGame(StartGamePacket $packet) : bool
