@@ -116,7 +116,7 @@ class UpstreamResourcePackHandler extends AbstractUpstreamPacketHandler
 
 		$this->session->sendDataPacket($response, true);
 
-		if ($this->sendingPackId === $packet->packId && $this->sendingPackChunkCount > 0) {
+		if ($this->sendingPackId === $response->packId && $this->sendingPackChunkCount > 0) {
 			if (($packet->chunkIndex + 1) >= $this->sendingPackChunkCount) {
 				$this->sendNextPackInfo();
 			}
