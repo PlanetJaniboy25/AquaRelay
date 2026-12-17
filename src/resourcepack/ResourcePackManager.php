@@ -159,7 +159,7 @@ final class ResourcePackManager
 	public function buildEmptyStackPacket() : ResourcePackStackPacket
 	{
 		return ResourcePackStackPacket::create(
-			[],
+			self::withChemistryPacks(),
 			[],
 			false,
 			ProtocolInfo::MINECRAFT_VERSION_NETWORK,
@@ -313,20 +313,25 @@ final class ResourcePackManager
 			true
 		);
 
-		foreach (self::CHEMISTRY_RESOURCE_PACKS as $uuid => $version) {
-			if (!isset($this->packsById[$uuid])) {
-				$resourcePackStack[] = new ResourcePackStackEntry($uuid, $version, "");
-			}
-		}
-
 		$this->stackPacket = ResourcePackStackPacket::create(
-			$resourcePackStack,
+			self::withChemistryPacks($resourcePackStack, $this->packsById),
 			$behaviorPackStack,
 			$this->settings->isForceAccept(),
 			ProtocolInfo::MINECRAFT_VERSION_NETWORK,
 			new Experiments([], false),
 			EditorPackType::NONE
 		);
+	}
+
+	private static function withChemistryPacks(array $stack = [], array $packsById = []) : array
+	{
+		foreach (self::CHEMISTRY_RESOURCE_PACKS as $uuid => $version) {
+			if (!isset($packsById[$uuid])) {
+				$stack[] = new ResourcePackStackEntry($uuid, $version, "");
+			}
+		}
+
+		return $stack;
 	}
 
 	private function ensurePacksPath() : void
