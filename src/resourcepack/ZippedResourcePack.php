@@ -26,12 +26,12 @@ namespace aquarelay\resourcepack;
 
 use Ramsey\Uuid\UuidInterface;
 use function fclose;
-use function feof;
 use function file_exists;
 use function filesize;
 use function fopen;
 use function fread;
 use function fseek;
+use function fstat;
 use function hash_file;
 use function is_array;
 use function is_string;
@@ -133,7 +133,7 @@ final class ZippedResourcePack implements ResourcePack
 
 	public function getSize() : int
 	{
-		return (int) filesize($this->path);
+		return fstat($this->fileResource)['size'] ?? 0;
 	}
 
 	public function getSha256() : string
@@ -150,8 +150,7 @@ final class ZippedResourcePack implements ResourcePack
 			throw new ResourcePackException("Invalid resource pack chunk length");
 		}
 
-		fseek($this->fileResource, $offset);
-		if (feof($this->fileResource)) {
+		if ($offset < 0 || $offset >= $this->getSize() || fseek($this->fileResource, $offset) !== 0) {
 			throw new ResourcePackException("Requested resource pack chunk out of range");
 		}
 
