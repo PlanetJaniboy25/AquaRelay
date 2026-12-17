@@ -26,7 +26,6 @@ namespace aquarelay\resourcepack;
 
 use Ramsey\Uuid\UuidInterface;
 use function fclose;
-use function feof;
 use function file_exists;
 use function filesize;
 use function fopen;
@@ -150,8 +149,7 @@ final class ZippedResourcePack implements ResourcePack
 			throw new ResourcePackException("Invalid resource pack chunk length");
 		}
 
-		fseek($this->fileResource, $offset);
-		if (feof($this->fileResource)) {
+		if ($offset < 0 || $offset >= $this->getSize() || fseek($this->fileResource, $offset) !== 0) {
 			throw new ResourcePackException("Requested resource pack chunk out of range");
 		}
 
