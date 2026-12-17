@@ -39,7 +39,9 @@ use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackInfoEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackStackEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackType;
 use Ramsey\Uuid\Uuid;
+use function array_pad;
 use function count;
+use function explode;
 use function in_array;
 use function is_dir;
 use function is_file;
@@ -113,7 +115,9 @@ final class ResourcePackManager
 
 	public function getPackById(string $uuid) : ?ResourcePack
 	{
-		return $this->packsById[strtolower($uuid)] ?? null;
+		[$id, $version] = array_pad(explode('_', strtolower($uuid), 2), 2, null);
+		$pack = $this->packsById[$id] ?? null;
+		return $pack !== null && ($version === null || $version === $pack->getVersion()) ? $pack : null;
 	}
 
 	public function getPacksInfoPacket() : ResourcePacksInfoPacket
