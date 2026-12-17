@@ -464,7 +464,7 @@ final class EntityIdRewriter
 		if ($packet instanceof PlayerListPacket) {
 			$changed = false;
 			foreach ($packet->getEntries() as $entry) {
-				if (self::swapField($entry->actorUniqueId, $swapUid)) {
+				if ($entry->type === PlayerListPacket::TYPE_ADD && self::swapField($entry->actorUniqueId, $swapUid)) {
 					$changed = true;
 				}
 			}
